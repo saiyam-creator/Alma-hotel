@@ -1,0 +1,2252 @@
+/* ============================================================
+   ALMA — A House Above the Sea
+   Design tokens: basalt black, limestone white, oxidized brass,
+   sage stone, pine navy (night). Fraunces (display) + Inter (body).
+   ============================================================ */
+
+:root{
+  --c-black: #0B0D0C;
+  --c-black-soft: #141715;
+  --c-white: #F6F1E7;
+  --c-white-dim: #E7DFCE;
+  --c-brass: #B08D57;
+  --c-brass-light: #C9A876;
+  --c-sage: #8A9A93;
+  --c-night: #1B2A2E;
+  --c-night-deep: #0E1719;
+
+  --f-display: 'Fraunces', Georgia, serif;
+  --f-body: 'Inter', -apple-system, sans-serif;
+
+  --ease-luxury: cubic-bezier(.16,.84,.44,1);
+  --ease-soft: cubic-bezier(.25,.46,.45,.94);
+
+  --vh: 1vh;
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+
+html{
+  scroll-behavior: auto;
+  background: var(--c-black);
+}
+
+body{
+  margin:0;
+  font-family: var(--f-body);
+  background: var(--c-black);
+  color: var(--c-white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+@media (hover: hover) and (pointer: fine){
+  html.custom-cursor-active body,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active input,
+  html.custom-cursor-active select,
+  html.custom-cursor-active summary,
+  html.custom-cursor-active .reel__frame{ cursor: none; }
+}
+
+img{ max-width:100%; display:block; }
+a{ color: inherit; text-decoration: none; }
+button, input, select{ font-family: inherit; }
+
+::selection{
+  background: var(--c-brass);
+  color: var(--c-black);
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Focus visibility */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible{
+  outline: 2px solid var(--c-brass-light);
+  outline-offset: 4px;
+}
+
+/* ============ GRAIN OVERLAY ============ */
+.grain{
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ LANTERN CURSOR ============
+   A warm, flickering pool of light follows the pointer, like carrying a
+   lantern down a dark hotel corridor. A dark vignette sits above the page
+   and is masked out around the cursor position, so only that circle of
+   the page reads at full brightness — everything else stays dim until
+   the lantern passes near it. */
+.cursor{
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+.cursor__dot{
+  position: absolute;
+  top: 0; left: 0;
+  width: 460px;
+  height: 460px;
+  margin: -230px 0 0 -230px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255,214,140,0.16) 0%,
+    rgba(255,190,110,0.08) 30%,
+    rgba(201,168,118,0.03) 55%,
+    transparent 72%);
+  animation: lantern-flicker 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+.cursor__ring{
+  position: absolute;
+  top: 0; left: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3d6 0%, #ffc978 60%, transparent 100%);
+  box-shadow:
+    0 0 8px 2px rgba(255,203,120,0.8),
+    0 0 24px 8px rgba(255,180,90,0.4),
+    0 0 60px 20px rgba(255,160,70,0.15);
+  transition: width 0.25s var(--ease-soft), height 0.25s var(--ease-soft), margin 0.25s var(--ease-soft);
+  will-change: transform;
+}
+.cursor.is-active .cursor__ring{
+  width: 16px; height: 16px; margin: -8px 0 0 -8px;
+  box-shadow:
+    0 0 12px 4px rgba(255,203,120,0.9),
+    0 0 34px 12px rgba(255,180,90,0.5),
+    0 0 80px 28px rgba(255,160,70,0.2);
+}
+@keyframes lantern-flicker{
+  0%, 100%{ opacity: 1; transform: translate(0,0) scale(1); }
+  18%{ opacity: 0.92; transform: scale(0.98); }
+  36%{ opacity: 1; transform: scale(1.02); }
+  52%{ opacity: 0.9; transform: scale(0.99); }
+  70%{ opacity: 1; transform: scale(1.01); }
+  85%{ opacity: 0.94; transform: scale(1); }
+}
+.cursor.is-hidden{ opacity: 0; }
+
+/* Dark vignette layer that dims the whole page; a radial hole tracks the
+   lantern position via a CSS custom property updated in JS. */
+.corridor-veil{
+  position: fixed;
+  inset: 0;
+  z-index: 9997;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 340px at var(--lantern-x, 50%) var(--lantern-y, 50%),
+    transparent 0%,
+    transparent 35%,
+    rgba(4,4,3,0.55) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.corridor-veil.is-active{ opacity: 1; }
+
+@media (hover: none), (pointer: coarse){
+  .cursor{ display: none; }
+  .corridor-veil{ display: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .cursor__dot{ animation: none; }
+}
+
+/* ============ MINIMAL CURSOR (mode 2) ============
+   Small, elegant, luxury alternative to the lantern: a soft gold ring
+   with a tiny center dot, smooth-following, no vignette/lighting FX. */
+.cursor-minimal{
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cursor-minimal.is-visible{ opacity: 1; }
+.cursor-minimal.is-hidden{ opacity: 0; }
+.cursor-minimal__dot{
+  position: absolute;
+  top: 0; left: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--c-brass-light);
+  will-change: transform;
+}
+.cursor-minimal__ring{
+  position: absolute;
+  top: 0; left: 0;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,118,0.55);
+  will-change: transform, width, height, margin;
+  transition: width 0.25s var(--ease-soft), height 0.25s var(--ease-soft), margin 0.25s var(--ease-soft), border-color 0.25s ease;
+}
+.cursor-minimal.is-active .cursor-minimal__ring{
+  width: 44px; height: 44px; margin: -22px 0 0 -22px;
+  border-color: rgba(201,168,118,0.9);
+}
+@media (hover: none), (pointer: coarse){
+  .cursor-minimal{ display: none; }
+}
+
+/* ============ CURSOR MODE TOGGLE ============
+   Fixed floating control, bottom-right, switches instantly between
+   Lantern and Minimal cursor modes; choice persists via localStorage. */
+.cursor-toggle{
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 9996;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(201,168,118,0.35);
+  background: rgba(11,13,12,0.6);
+  backdrop-filter: blur(10px);
+  color: var(--c-white-dim);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s var(--ease-soft);
+}
+.cursor-toggle:hover{
+  border-color: rgba(201,168,118,0.7);
+  transform: translateY(-2px);
+}
+.cursor-toggle__icon{
+  display: none;
+  font-size: 0.95rem;
+  color: var(--c-brass-light);
+  line-height: 1;
+}
+.cursor-toggle[data-mode="lantern"] .cursor-toggle__icon--lantern{ display: inline-block; }
+.cursor-toggle[data-mode="minimal"] .cursor-toggle__icon--minimal{ display: inline-block; }
+@media (hover: none), (pointer: coarse){
+  .cursor-toggle{ display: none; }
+}
+@media (max-width: 560px){
+  .cursor-toggle__label{ display: none; }
+  .cursor-toggle{ padding: 0.6rem; }
+}
+
+/* ============ SIGNATURE ELEMENT: LIGHT SHAFT ============
+   A single vertical light thread that runs the length of the page,
+   shifting hue per scene — the thread that ties one cinematic day
+   together. Positioned fixed, height controlled by scroll progress. */
+.lightshaft{
+  position: fixed;
+  top: 0;
+  left: 32px;
+  width: 2px;
+  height: 100vh;
+  z-index: 40;
+  pointer-events: none;
+  background: rgba(255,255,255,0.08);
+}
+.lightshaft__core{
+  position: absolute;
+  top:0; left:0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, var(--c-sage), var(--c-brass-light));
+  box-shadow: 0 0 12px 1px rgba(201,168,118,0.5);
+  transition: background 0.6s ease;
+}
+@media (max-width: 780px){
+  .lightshaft{ left: 16px; }
+}
+
+/* ============ SECTION SCAFFOLDING ============ */
+.scene{
+  position: relative;
+  min-height: 100vh;
+  min-height: calc(var(--vh, 1vh) * 100);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  will-change: filter, transform;
+}
+
+/* Golden division line between every major section. Sits at the top edge
+   of each scene (skipping the very first, threshold, which has no divider
+   above it) plus the FAQ and footer, tying the whole page together with
+   one consistent seam. */
+.scene:not(.scene--threshold)::before,
+.faq::before,
+.footer::before{
+  content:'';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88%, 1400px);
+  height: 1px;
+  z-index: 6;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(201,168,118,0.5) 20%,
+    rgba(230,197,140,0.85) 50%,
+    rgba(201,168,118,0.5) 80%,
+    transparent 100%);
+  pointer-events: none;
+}
+.faq, .footer{ position: relative; }
+
+.scene-index{
+  display:block;
+  font-family: var(--f-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--c-brass-light);
+  margin-bottom: 1.4rem;
+  text-transform: uppercase;
+}
+
+.scene-title{
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-size: clamp(2.3rem, 6vw, 5.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin: 0 0 1.6rem;
+  color: var(--c-white);
+}
+
+.scene-copy{
+  font-size: clamp(1rem, 1.3vw, 1.18rem);
+  line-height: 1.75;
+  color: var(--c-white-dim);
+  max-width: 34ch;
+  font-weight: 300;
+  letter-spacing: 0.005em;
+}
+
+.text-link{
+  position: relative;
+  display: inline-block;
+  margin-top: 2rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  padding-bottom: 4px;
+  transition: letter-spacing 0.35s var(--ease-luxury);
+}
+/* Replace the static border-bottom with an animated underline that
+   draws from left to right on hover, plus the arrow drifts slightly */
+.text-link::after{
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--c-brass);
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.text-link:hover{
+  letter-spacing: 0.06em;
+}
+.text-link:hover::after{
+  animation: text-link-draw 0.5s var(--ease-luxury);
+}
+@keyframes text-link-draw{
+  0%{ transform: scaleX(0); }
+  100%{ transform: scaleX(1); }
+}
+.text-link:focus-visible{
+  outline: 2px solid var(--c-brass-light);
+  outline-offset: 4px;
+}
+
+/* ============================================================
+   SCENE TIMELINE ANIMATION SYSTEM
+   Every section is driven by exactly one GSAP master timeline
+   (see buildSceneTimeline() in script.js) that fires once, when
+   the section crosses ~75% into the viewport, and always resolves
+   in this fixed order:
+     1. background   4. paragraph copy (line by line)
+     2. heading       5. buttons
+     3. underline     6. images  7. cards  8. decorative elements
+   Every element below starts fully hidden in plain CSS — nothing
+   ever renders "already there" before its own step of the timeline
+   plays, and nothing depends on JS timing to stay hidden. The
+   html.no-js fallback un-hides everything if JS never boots.
+   ============================================================ */
+
+/* --- 1. Backgrounds: slow parallax-in drift, revealed via scale/opacity --- */
+[data-anim="bg"]{
+  opacity: 0;
+  transform: scale(1.12);
+  will-change: transform, opacity;
+}
+
+/* --- 2. Headings: SplitType chars rise, words unmask --- */
+.split-line, .split-char{
+  will-change: transform, opacity;
+}
+[data-split-chars] .word{
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden; /* masks the char rise inside each word */
+}
+.scene-title,
+[data-split-chars]{
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+/* Line wrapper for data-split-lines: SplitType wraps each line in a
+   div we mask via overflow so lines rise from behind a hard edge
+   instead of simply fading. */
+[data-split-lines]{
+  overflow: hidden;
+}
+
+/* ============================================================
+   LIQUID GOLD FILL — heading typography animation
+   Each character starts as a hollow, outlined glyph (transparent
+   fill, thin gold stroke). A flowing liquid-gold gradient then
+   rises up from the baseline to fill the letter shape, driven by
+   animating --gold-fill-level (0 = empty/hollow, 1 = fully filled)
+   via GSAP. The gradient itself also drifts horizontally the whole
+   time for a "molten" shimmer rather than a flat static fill.
+   ============================================================ */
+[data-split-chars] .split-char{
+  position: relative;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201,168,118,0.55);
+  --gold-fill-level: 0;
+  background-image:
+    linear-gradient(0deg,
+      var(--c-brass-light) 0%,
+      var(--c-brass) 35%,
+      #fff3d6 50%,
+      var(--c-brass) 65%,
+      var(--c-brass-light) 100%);
+  background-size: 200% 260%;
+  background-position-x: 50%;
+  background-position-y: calc(100% - (var(--gold-fill-level) * 100%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: liquid-gold-shimmer 5s linear infinite;
+  animation-play-state: paused;
+}
+[data-split-chars] .split-char.is-filled{
+  animation-play-state: running;
+}
+@keyframes liquid-gold-shimmer{
+  0%{ background-position-x: 30%; }
+  50%{ background-position-x: 70%; }
+  100%{ background-position-x: 30%; }
+}
+@media (prefers-reduced-motion: reduce){
+  [data-split-chars] .split-char{ animation: none; }
+}
+
+/* --- 3. Animated underline: draws left-to-right after its heading --- */
+[data-anim-underline]{
+  position: relative;
+  display: inline-block;
+  --underline-scale: 0;
+}
+[data-anim-underline]::after{
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.18em;
+  width: 100%;
+  height: 1px;
+  background: var(--c-brass-light);
+  transform: scaleX(var(--underline-scale));
+  transform-origin: left;
+  will-change: transform;
+}
+
+/* --- 4. Paragraph copy: handled by [data-split-lines] mask above --- */
+
+/* --- 5. Buttons: rise + soften in only once text finishes --- */
+[data-anim="button"]{
+  opacity: 0;
+  transform: translateY(28px) scale(0.96);
+  will-change: transform, opacity;
+}
+
+/* --- 6. Images: clip-path reveal instead of opacity fade --- */
+[data-anim="image"]{
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path;
+}
+
+/* --- 7. Cards: depth + scale + perspective --- */
+[data-anim-cards-wrap]{
+  perspective: 1400px;
+}
+[data-anim="card"]{
+  opacity: 0;
+  transform: translateY(70px) scale(0.88) rotateX(8deg);
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+/* --- 8. Decorative elements: last, quiet drift-in --- */
+[data-anim="deco"]{
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: transform, opacity;
+}
+
+/* Safety net: if JavaScript never runs, content must still appear. */
+html.no-js [data-anim],
+html.no-js [data-split-lines],
+html.no-js [data-split-chars],
+html.no-js [data-anim-underline]::after{
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+/* Threshold doors/welcome aren't driven by [data-anim] (they're a
+   dedicated GSAP timeline, not the generic scene engine) so they get
+   their own no-js fallback: doors open out of the way and the
+   welcome message is simply visible. */
+html.no-js .door{ display: none; }
+html.no-js .threshold__welcome{
+  opacity: 1 !important;
+  filter: none !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+
+/* Testimonial typewriter effect */
+[data-typewriter]{
+  min-height: 1.6em;
+}
+.typewriter-cursor{
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 2px;
+  background: currentColor;
+  vertical-align: text-bottom;
+  animation: typewriter-blink 0.8s step-end infinite;
+}
+@keyframes typewriter-blink{
+  0%, 49%{ opacity: 1; }
+  50%, 100%{ opacity: 0; }
+}
+
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+.nav{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
+  mix-blend-mode: difference;
+  transition: padding 0.4s var(--ease-soft);
+}
+.nav.is-compact{ padding: 1.1rem clamp(1.5rem, 4vw, 3.5rem); }
+
+.nav__mark{
+  font-family: var(--f-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.15em;
+  color: var(--c-white);
+}
+
+.nav__menu{
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+.nav__menu a{
+  font-size: 0.85rem;
+  letter-spacing: 0.03em;
+  color: var(--c-white-dim);
+  position: relative;
+  padding-bottom: 2px;
+}
+.nav__menu a::after{
+  content:'';
+  position:absolute;
+  left:0; bottom:0;
+  width:0; height:1px;
+  background: var(--c-brass-light);
+  transition: width 0.3s var(--ease-soft);
+}
+.nav__menu a:hover::after{ width: 100%; }
+
+.nav__cta{
+  position: relative;
+  border: 1px solid var(--c-brass-light) !important;
+  padding: 0.55rem 1.2rem !important;
+  border-radius: 2px;
+  color: var(--c-white) !important;
+  overflow: hidden;
+  isolation: isolate;
+  transition: box-shadow 0.35s var(--ease-luxury), transform 0.2s var(--ease-soft);
+}
+.nav__cta::after{ display:none; }
+/* Border-draw: a brighter outline sweeps around the perimeter on hover */
+.nav__cta::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--c-brass);
+  border-radius: 2px;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 0.35s ease, transform 0.35s var(--ease-luxury);
+}
+.nav__cta:hover::before{
+  opacity: 1;
+  transform: scale(1);
+}
+.nav__cta:hover{
+  box-shadow: 0 4px 18px -4px rgba(201,168,118,0.5);
+}
+.nav__cta:active{ transform: scale(0.95); }
+.nav__cta:focus-visible{
+  outline: 2px solid var(--c-brass-light);
+  outline-offset: 3px;
+}
+
+.nav__toggle{
+  display: none;
+  background: none;
+  border: none;
+  width: 28px;
+  height: 20px;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+.nav__toggle span{
+  position: absolute;
+  left: 0; right: 0;
+  height: 1px;
+  background: var(--c-white);
+  transition: transform 0.35s var(--ease-luxury), opacity 0.3s ease;
+}
+.nav__toggle span:first-child{ top: 4px; }
+.nav__toggle span:last-child{ bottom: 4px; }
+.nav__toggle.is-open span:first-child{ transform: translateY(6px) rotate(45deg); }
+.nav__toggle.is-open span:last-child{ transform: translateY(-5px) rotate(-45deg); }
+
+@media (max-width: 860px){
+  .nav__toggle{ display:block; z-index: 101; }
+  .nav__menu{
+    position: fixed;
+    inset: 0;
+    background: var(--c-black);
+    mix-blend-mode: normal;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    transform: translateY(-100%);
+    transition: transform 0.5s var(--ease-luxury);
+  }
+  .nav__menu.is-open{ transform: translateY(0); }
+  .nav__menu a{ font-size: 1.4rem; }
+}
+
+/* ============================================================
+   SCENE 0 — THRESHOLD
+   ============================================================ */
+.scene--threshold{
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(20,24,26,0.55) 0%, rgba(11,13,12,0.88) 70%),
+    var(--img-threshold) center 70% / cover no-repeat;
+  flex-direction: column;
+}
+.threshold__ambience{
+  position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(176,141,87,0.08), transparent 60%);
+  animation: ambience-pulse 8s ease-in-out infinite;
+}
+@keyframes ambience-pulse{
+  0%,100%{ opacity: 0.6; }
+  50%{ opacity: 1; }
+}
+
+.threshold__content{
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  padding: 0 1.5rem;
+}
+.threshold__eyebrow{
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--c-sage);
+  margin-bottom: 1.75rem;
+}
+.threshold__mark{
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(3.5rem, 14vw, 9rem);
+  letter-spacing: 0.08em;
+  margin: 0;
+  color: var(--c-white);
+}
+
+/* ============================================================
+   THRESHOLD WELCOME — the cinematic message revealed only once
+   the doors have fully opened. Editorial, not a basic heading:
+   a hairline rule opens on either side of a small italic eyebrow,
+   then a large serif line composed in two balanced clauses.
+   Hidden by default (opacity/blur/translate) — script.js drives
+   every value here via a scroll-scrubbed GSAP tween tied to the
+   tail of the door-opening timeline, never on load. ============ */
+.threshold__welcome{
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  width: min(90vw, 900px);
+  text-align: center;
+  padding: 0 1.5rem;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(14px);
+}
+.threshold__welcome-eyebrow{
+  font-family: var(--f-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--c-brass-light);
+  margin: 1.4rem 0;
+}
+.threshold__welcome-mark{
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(2.1rem, 5.4vw, 4.2rem);
+  line-height: 1.18;
+  letter-spacing: 0.005em;
+  color: var(--c-white);
+  margin: 0;
+  text-shadow: 0 4px 50px rgba(0,0,0,0.55), 0 0 80px rgba(201,168,118,0.18);
+}
+.threshold__welcome-rule{
+  display: block;
+  width: 0;
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--c-brass-light), transparent);
+}
+
+.door{
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  pointer-events: none;
+}
+.door__leaf{
+  width: 50%;
+  height: 100%;
+  background:
+    linear-gradient(160deg, rgba(176,141,87,0.05), transparent 40%),
+    var(--c-black);
+  border: 1px solid rgba(176,141,87,0.15);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.door__leaf::before{
+  content:'';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(176,141,87,0.035) 0 1px, transparent 1px 64px);
+}
+.door__leaf--left{
+  border-right: 1px solid rgba(176,141,87,0.3);
+  justify-content: flex-end;
+}
+.door__leaf--right{
+  border-left: 1px solid rgba(176,141,87,0.3);
+  justify-content: flex-start;
+}
+.door__mark{
+  position: relative;
+  z-index: 2;
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 8vw, 5rem);
+  letter-spacing: 0.1em;
+  color: var(--c-brass-light);
+  opacity: 0.85;
+  padding: 0 clamp(0.5rem, 2vw, 1.5rem);
+}
+
+.scroll-cue{
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+.scroll-cue span{
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(180deg, var(--c-brass-light), transparent);
+  animation: cue-drop 1.8s ease-in-out infinite;
+}
+.scroll-cue p{
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--c-sage);
+  margin: 0;
+}
+@keyframes cue-drop{
+  0%{ transform: scaleY(0); transform-origin: top; opacity: 0; }
+  40%{ transform: scaleY(1); transform-origin: top; opacity: 1; }
+  60%{ transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100%{ transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* ============================================================
+   SCENE 1 — LOBBY
+   ============================================================ */
+.scene--lobby{
+  background:
+    linear-gradient(180deg, rgba(22,25,26,0.75) 0%, rgba(11,13,12,0.92) 60%),
+    var(--img-lobby) center / cover no-repeat;
+}
+.lobby__shafts{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-evenly;
+  opacity: 0.5;
+}
+.lobby__shaft{
+  width: 6vw;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(201,168,118,0.12), transparent 70%);
+  transform: skewX(-8deg);
+}
+.lobby__particles{
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lobby__particles .particle{
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(246,241,231,0.35);
+  animation: float-particle linear infinite;
+}
+@keyframes float-particle{
+  0%{ transform: translateY(0) translateX(0); opacity: 0; }
+  10%{ opacity: 0.8; }
+  90%{ opacity: 0.4; }
+  100%{ transform: translateY(-110vh) translateX(20px); opacity: 0; }
+}
+.lobby__content{
+  position: relative;
+  z-index: 5;
+  max-width: 680px;
+  padding: 0 1.5rem;
+  text-align: center;
+  margin: 0 auto;
+}
+.lobby__content .scene-copy{ margin: 2.2rem auto 0; }
+.lobby__welcome{
+  display: block;
+  font-family: var(--f-display);
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(3rem, 8vw, 6.4rem);
+  line-height: 1;
+  color: var(--c-white);
+  letter-spacing: 0.01em;
+  text-shadow: 0 4px 40px rgba(0,0,0,0.5), 0 0 60px rgba(201,168,118,0.15);
+}
+.lobby__welcome-rule{
+  display: block;
+  width: 0;
+  height: 1px;
+  margin: 1.6rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--c-brass-light), transparent);
+  animation: welcome-rule-grow 1.6s var(--ease-luxury) 0.6s forwards;
+}
+@keyframes welcome-rule-grow{
+  to{ width: 140px; }
+}
+.lobby__content .scene-index{
+  display: inline-block;
+  margin-top: 2.4rem;
+}
+
+/* ============================================================
+   SCENE 2 — RECEPTION / ABOUT
+   ============================================================ */
+.scene--reception{
+  background: var(--c-black-soft);
+  padding: 6rem clamp(1.5rem, 6vw, 6rem);
+}
+.reception__glass{
+  position: absolute;
+  top: 0; right: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.03) 50%, transparent 60%);
+  pointer-events: none;
+}
+.reception__grid{
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.reception__facts{
+  display: flex;
+  gap: clamp(1.5rem, 3vw, 3rem);
+  margin-top: 2.75rem;
+  flex-wrap: wrap;
+}
+.fact{ display:flex; flex-direction:column; }
+.fact__num{
+  font-family: var(--f-display);
+  font-size: 2.1rem;
+  color: var(--c-brass-light);
+}
+.fact__label{
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-sage);
+  margin-top: 0.35rem;
+}
+.reception__portrait{
+  position: relative;
+  aspect-ratio: 4/5;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.reception__portrait-img{
+  position:absolute; inset:0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  background:
+    linear-gradient(160deg, rgba(42,47,44,0.15), rgba(20,24,26,0.35) 60%),
+    var(--img-reception-portrait) center / cover no-repeat;
+  transform: scale(1.15);
+  transition: filter 0.4s ease;
+}
+.reception__portrait-img:hover,
+.reception__portrait-img:focus-visible{
+  filter: brightness(1.06) saturate(1.08);
+}
+
+@media (max-width: 880px){
+  .reception__grid{ grid-template-columns: 1fr; }
+  .reception__portrait{ order: -1; aspect-ratio: 16/10; }
+}
+
+/* ============================================================
+   SCENE 3 — ROOM REVEAL (CURTAINS)
+   ============================================================ */
+.scene--room{
+  flex-direction: column;
+  padding: 0;
+  background: var(--c-black);
+}
+.room__pin{
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+.room__backdrop{
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255,224,178,0.25), transparent 55%),
+    linear-gradient(180deg, rgba(58,49,38,0.35) 0%, rgba(23,20,15,0.55) 55%, rgba(11,13,12,0.85) 100%),
+    var(--img-balcony) center / cover no-repeat;
+}
+.room__curtain{
+  position: absolute;
+  top: 0;
+  width: 52%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(90deg,
+      rgba(0,0,0,0.35) 0 3px,
+      transparent 3px 6px),
+    repeating-linear-gradient(90deg,
+      #2a1810 0 22px,
+      #3d2418 22px 34px,
+      #241408 34px 44px),
+    linear-gradient(180deg, #1f120a 0%, #140b06 100%);
+  box-shadow:
+    inset -30px 0 60px rgba(0,0,0,0.6),
+    inset 0 -40px 80px rgba(0,0,0,0.4);
+  z-index: 3;
+}
+.room__curtain::before{
+  content:'';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg,
+    rgba(201,168,118,0.09) 0 2px,
+    transparent 2px 40px);
+  mix-blend-mode: overlay;
+}
+.room__curtain::after{
+  content:'';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 6px;
+  background: linear-gradient(180deg, var(--c-brass-light), var(--c-brass) 50%, var(--c-brass-light));
+  box-shadow: 0 0 12px rgba(201,168,118,0.5);
+}
+.room__curtain--left{ left: 0; transform-origin: left center; }
+.room__curtain--left::after{ right: 0; }
+.room__curtain--right{ right: 0; transform-origin: right center; }
+.room__curtain--right::after{ left: 0; }
+.room__label{
+  position: absolute;
+  bottom: clamp(2rem, 6vh, 5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 5;
+  max-width: 560px;
+  padding: 0 1.5rem;
+}
+.room__label .scene-copy{ margin: 0 auto; }
+
+.rooms__cards{
+  position: relative;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+  padding: 4rem clamp(1.5rem, 5vw, 4rem);
+  background-color: var(--c-black);
+}
+.room-card{
+  background: var(--c-black-soft);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 0;
+  transition: transform 0.5s var(--ease-soft);
+  will-change: transform, opacity;
+}
+.room-card:hover{ transform: translateY(-8px); }
+.room-card__img{
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  background: linear-gradient(150deg, #2c261e, #16140f);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(201,168,118,0.35);
+  border-radius: 4px 4px 0 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 0 rgba(201,168,118,0);
+  transition: box-shadow 0.45s var(--ease-soft), filter 0.45s var(--ease-soft), border-color 0.45s ease;
+}
+/* Golden shine sweep across the border on hover/focus — a light beam
+   travels the frame's edge rather than a static gold line sitting there */
+.room-card__img::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg,
+    rgba(201,168,118,0.15) 0%,
+    rgba(255,238,205,0.15) 45%,
+    rgba(255,238,205,0.85) 50%,
+    rgba(201,168,118,0.15) 55%,
+    rgba(201,168,118,0.15) 100%);
+  background-size: 250% 250%;
+  background-position: 100% 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease, background-position 1.1s var(--ease-soft);
+  pointer-events: none;
+  z-index: 2;
+}
+.room-card__img:hover::before,
+.room-card__img:focus-visible::before{
+  opacity: 1;
+  background-position: 0% 100%;
+}
+.room-card__img::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,238,205,0.28) 50%, transparent 60%);
+  background-size: 220% 220%;
+  background-position: 120% 0;
+  opacity: 0;
+  transition: opacity 0.4s ease, background-position 0.9s var(--ease-soft);
+  pointer-events: none;
+}
+.room-card__img:hover,
+.room-card__img:focus-visible{
+  box-shadow: inset 0 0 0 1px var(--c-brass-light), 0 18px 50px rgba(0,0,0,0.45);
+  filter: brightness(1.05) saturate(1.08);
+  border-color: var(--c-brass-light);
+}
+.room-card__img:hover::after,
+.room-card__img:focus-visible::after{
+  opacity: 1;
+  background-position: -20% 0;
+}
+.room-card__img--1{ background-image: linear-gradient(160deg, rgba(44,38,30,0.25), rgba(22,20,15,0.45)), var(--img-room-card-1); }
+.room-card__img--2{ background-image: linear-gradient(160deg, rgba(35,42,40,0.25), rgba(18,21,26,0.45)), var(--img-room-card-2); }
+.room-card__img--3{ background-image: linear-gradient(160deg, rgba(30,43,46,0.25), rgba(14,23,25,0.45)), var(--img-room-card-3); }
+.room-card__body{ padding: 1.75rem; }
+.room-card__body h3{
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+.room-card__body p{
+  font-size: 0.85rem;
+  color: var(--c-sage);
+  margin: 0 0 1.25rem;
+}
+.room-card__price{
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  color: var(--c-brass-light);
+  text-transform: uppercase;
+}
+
+@media (max-width: 1100px){
+  .rooms__cards{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 780px){
+  .rooms__cards{ grid-template-columns: 1fr; }
+}
+
+/* ============ ROOM IMAGE LIGHTBOX ============ */
+.room-lightbox{
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: rgba(6,7,6,0.72);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s var(--ease-soft), visibility 0.5s;
+}
+.room-lightbox.is-open{ opacity: 1; visibility: visible; }
+.room-lightbox__frame{
+  position: relative;
+  max-width: min(78vw, 780px);
+  width: 100%;
+  transform: scale(0.9);
+  opacity: 0;
+  transition: transform 0.5s var(--ease-luxury), opacity 0.5s var(--ease-luxury);
+}
+.room-lightbox.is-open .room-lightbox__frame{ transform: scale(1); opacity: 1; }
+.room-lightbox__img{
+  position: relative;
+  aspect-ratio: 4/3;
+  background-size: cover;
+  background-position: center;
+  border-radius: 2px;
+  box-shadow:
+    0 40px 100px rgba(0,0,0,0.65),
+    0 0 0 1px var(--c-brass-light),
+    0 0 0 6px rgba(11,13,12,0.9),
+    0 0 0 7px var(--c-brass);
+  overflow: hidden;
+}
+.room-lightbox__img::after{
+  content:'';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,238,205,0.22) 50%, transparent 65%);
+  background-size: 260% 260%;
+  animation: room-shine 3.4s ease-in-out 0.3s 1;
+}
+@keyframes room-shine{
+  0%{ background-position: 130% 0; }
+  100%{ background-position: -30% 0; }
+}
+.room-lightbox__caption{
+  margin: 1.4rem 0 0;
+  text-align: center;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--c-white-dim);
+}
+.room-lightbox__close{
+  position: absolute;
+  top: -54px;
+  right: 0;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--c-white);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.room-lightbox__close:hover{ background: rgba(201,168,118,0.15); border-color: var(--c-brass-light); }
+@media (max-width: 780px){
+  .room-lightbox__close{ top: 1rem; right: 1rem; background: rgba(0,0,0,0.4); }
+}
+
+/* ============================================================
+   SCENE 4 — BALCONY
+   ============================================================ */
+/* .scene--balcony{
+  background: linear-gradient(180deg, #6f8ba3 0%, #a9c1c9 45%, #d9c9a8 100%);
+  overflow: hidden;
+} */
+ /* .scene--balcony{
+  background:
+    linear-gradient(180deg, rgba(111,139,163,0.35) 0%, rgba(217,201,168,0.15) 100%),
+    var(--img-balcony) center / cover no-repeat;
+  overflow: hidden;
+} */
+ .scene--balcony{
+  background:
+    linear-gradient(180deg, rgba(111,139,163,0.35) 0%, rgba(217,201,168,0.15) 100%),
+    var(--img-balcony) center / cover no-repeat;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+.balcony__sky{ position:absolute; inset:0; }
+.balcony__cloud{
+  position: absolute;
+  background: rgba(255,255,255,0.55);
+  border-radius: 50%;
+  filter: blur(18px);
+}
+.balcony__cloud--1{ width: 220px; height: 70px; top: 18%; left: -10%; animation: drift 40s linear infinite; }
+.balcony__cloud--2{ width: 160px; height: 50px; top: 30%; left: 40%; animation: drift 55s linear infinite; animation-delay: -20s; }
+.balcony__cloud--3{ width: 260px; height: 80px; top: 12%; left: 65%; animation: drift 65s linear infinite; animation-delay: -10s; }
+@keyframes drift{
+  from{ transform: translateX(0); }
+  to{ transform: translateX(140vw); }
+}
+.balcony__bird{
+  position: absolute;
+  font-size: 0.9rem;
+  color: rgba(20,20,20,0.4);
+  animation: bird-fly 26s linear infinite;
+}
+.balcony__bird--1{ top: 22%; animation-delay: -4s; }
+.balcony__bird--2{ top: 28%; animation-delay: -14s; font-size: 0.7rem; }
+@keyframes bird-fly{
+  from{ transform: translateX(-10vw); }
+  to{ transform: translateX(110vw); }
+}
+.balcony__fog{
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40%;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.5));
+}
+.balcony__rail{
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 18%;
+  background: linear-gradient(180deg, transparent, rgba(11,13,12,0.85) 70%);
+}
+.balcony__rail::before{
+  content:'';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: rgba(11,13,12,0.6);
+}
+/* .balcony__content{
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  max-width: 620px;
+  padding: 0 1.5rem;
+} */
+ .balcony__content{
+  position: relative;
+  z-index: 5;
+  text-align: right;
+  max-width: 620px;
+  padding: 0 clamp(1.5rem, 6vw, 6rem);
+}
+.balcony__content .scene-title{ color: var(--c-black); }
+/* .balcony__content .scene-copy{ margin: 0 auto; color: rgba(11,13,12,0.75); } */
+.balcony__content .scene-copy{ margin: 0 0 0 auto; color: rgba(11,13,12,0.75); }
+.balcony__content .scene-index{ color: rgba(11,13,12,0.6); }
+
+/* ============================================================
+   SCENE 5 — INFINITY POOL
+   ============================================================ */
+.scene--pool{
+  background:
+    linear-gradient(180deg, rgba(13,42,48,0.55) 0%, rgba(8,24,28,0.7) 100%),
+    var(--img-pool) center / cover no-repeat;
+}
+.pool__canvas{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.45;
+}
+.pool__leaves{ position:absolute; inset:0; pointer-events:none; }
+.pool__leaves span{
+  position: absolute;
+  color: rgba(201,168,118,0.5);
+  font-size: 0.8rem;
+  animation: leaf-drift 22s ease-in-out infinite;
+}
+.pool__leaves span:nth-child(1){ top: 30%; left: 20%; animation-delay: 0s; }
+.pool__leaves span:nth-child(2){ top: 55%; left: 60%; animation-delay: -7s; }
+.pool__leaves span:nth-child(3){ top: 42%; left: 80%; animation-delay: -14s; }
+@keyframes leaf-drift{
+  0%,100%{ transform: translate(0,0) rotate(0deg); }
+  50%{ transform: translate(30px,-10px) rotate(180deg); }
+}
+.pool__content{
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  max-width: 600px;
+  padding: 0 1.5rem;
+}
+.pool__content .scene-copy{ margin: 0 auto; }
+
+/* ============================================================
+   SCENE 6 — RESTAURANT
+   ============================================================ */
+.scene--restaurant{
+  background: linear-gradient(180deg, #241a12 0%, var(--c-black) 100%);
+  padding: 6rem clamp(1.5rem, 6vw, 6rem);
+}
+.restaurant__grid{
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  max-width: 1300px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 3;
+}
+.restaurant__img{
+  aspect-ratio: 4/5;
+  border-radius: 4px;
+  width: 100%;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: block;
+  transition: filter 0.4s ease;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(201,168,118,0.18), transparent 55%),
+    linear-gradient(160deg, rgba(61,42,26,0.25), rgba(23,17,10,0.5) 70%),
+    var(--img-restaurant) center / cover no-repeat;
+}
+.restaurant__img:hover,
+.restaurant__img:focus-visible{
+  filter: brightness(1.06) saturate(1.08);
+}
+.restaurant__steam{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.steam{
+  position: absolute;
+  bottom: 30%;
+  left: 30%;
+  width: 40px;
+  height: 120px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.12), transparent);
+  filter: blur(10px);
+  border-radius: 50%;
+  animation: steam-rise 6s ease-in-out infinite;
+}
+.steam--2{ left: 55%; bottom: 25%; animation-delay: -3s; }
+@keyframes steam-rise{
+  0%{ transform: translateY(0) scaleX(1); opacity: 0.5; }
+  50%{ transform: translateY(-60px) scaleX(1.4); opacity: 0.2; }
+  100%{ transform: translateY(-120px) scaleX(1.8); opacity: 0; }
+}
+
+@media (max-width: 880px){
+  .restaurant__grid{ grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   SCENE 7 — SPA
+   ============================================================ */
+.scene--spa{
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(43,48,44,0.6) 0%, rgba(20,23,26,0.85) 100%),
+    var(--img-spa) center / cover no-repeat;
+  overflow: hidden;
+}
+
+/* ============================================================
+   LUXURY MEDIA COMPONENT
+   Reusable video-with-image-fallback block. Layer order (back to
+   front): video OR image (whichever is active) -> vignette ->
+   glass reflection sheen. Controlled entirely by data attributes
+   on [data-luxury-media]; see initLuxuryMedia() in script.js.
+   ============================================================ */
+.luxury-media{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.luxury-media__video,
+.luxury-media__img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 1.1s var(--ease-luxury);
+}
+/* Slow, continuous "breathing" zoom once media is visible — subtle
+   luxury-film motion rather than a static plate. */
+.luxury-media.is-ready .luxury-media__video,
+.luxury-media.is-ready .luxury-media__img{
+  opacity: 1;
+  animation: luxury-media-zoom 22s ease-in-out infinite alternate;
+}
+@keyframes luxury-media-zoom{
+  0%{ transform: scale(1.08); }
+  100%{ transform: scale(1.16); }
+}
+@media (prefers-reduced-motion: reduce){
+  .luxury-media.is-ready .luxury-media__video,
+  .luxury-media.is-ready .luxury-media__img{ animation: none; transform: scale(1.08); }
+}
+.luxury-media__vignette{
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at center, transparent 35%, rgba(11,13,12,0.65) 100%),
+    linear-gradient(180deg, rgba(20,23,26,0.35) 0%, rgba(11,13,12,0.55) 100%);
+  pointer-events: none;
+}
+/* Soft diagonal glass-reflection sheen, drifting very slowly */
+.luxury-media__glass{
+  position: absolute;
+  inset: -20%;
+  z-index: 2;
+  background: linear-gradient(115deg,
+    transparent 40%,
+    rgba(255,255,255,0.05) 48%,
+    rgba(255,255,255,0.09) 50%,
+    rgba(255,255,255,0.05) 52%,
+    transparent 60%);
+  pointer-events: none;
+  animation: luxury-media-glass 14s ease-in-out infinite;
+}
+@keyframes luxury-media-glass{
+  0%, 100%{ transform: translate(-6%, -4%); }
+  50%{ transform: translate(6%, 4%); }
+}
+@media (prefers-reduced-motion: reduce){
+  .luxury-media__glass{ animation: none; }
+}
+/* Loading state: soft pulse shown until video/image is ready, then
+   fades out permanently. */
+.luxury-media__loader{
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(120deg, rgba(201,168,118,0.08), rgba(20,23,26,0.2), rgba(201,168,118,0.08));
+  background-size: 200% 200%;
+  animation: luxury-media-loading 1.8s ease-in-out infinite;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.luxury-media.is-ready .luxury-media__loader{
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes luxury-media-loading{
+  0%{ background-position: 0% 50%; }
+  100%{ background-position: 100% 50%; }
+}
+@media (max-width: 780px){
+  /* Video is heaviest on mobile bandwidth; component still falls back
+     to the poster image automatically if data-video-src is cleared,
+     but this also stops the zoom/glass motion from fighting with
+     already-busy mobile scroll performance. */
+  .luxury-media.is-ready .luxury-media__video,
+  .luxury-media.is-ready .luxury-media__img{ animation-duration: 30s; }
+}
+.spa__canvas{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  opacity: 0.55;
+}
+.spa__drop{
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(201,168,118,0.7);
+  box-shadow: 0 0 6px 1px rgba(201,168,118,0.3);
+  animation: drop-fall 3.4s ease-in infinite;
+  z-index: 4;
+}
+.spa__drop--1{ top: 10%; left: 30%; animation-delay: 0s; }
+.spa__drop--2{ top: 5%; left: 55%; animation-delay: -1.2s; }
+.spa__drop--3{ top: 15%; left: 72%; animation-delay: -2.3s; }
+.spa__drop--4{ top: 8%; left: 18%; animation-delay: -3s; animation-duration: 4.1s; }
+.spa__drop--5{ top: 12%; left: 85%; animation-delay: -1.7s; animation-duration: 2.9s; }
+@keyframes drop-fall{
+  0%{ transform: translateY(0); opacity: 0; }
+  10%{ opacity: 1; }
+  85%{ opacity: 0.6; }
+  100%{ transform: translateY(75vh); opacity: 0; }
+}
+.spa__content{
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  max-width: 560px;
+  padding: 0 1.5rem;
+}
+.spa__content .scene-copy{ margin: 0 auto; }
+
+/* ============================================================
+   SCENE 8 — GALLERY (EDITORIAL GRID)
+   ============================================================ */
+.scene--gallery{
+  flex-direction: column;
+  align-items: stretch;
+  padding: 6rem 0;
+  background: var(--c-black-soft);
+}
+.gallery__head{ text-align:center; margin-bottom: 3.5rem; padding: 0 clamp(1.5rem, 6vw, 6rem); }
+.gallery__hint{
+  margin: 0.75rem auto 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--c-sage);
+  max-width: none;
+}
+
+/* ============ GALLERY GRID — 4 columns x 2 rows, editorial ============ */
+.gallery__grid{
+  position: relative;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(0.9rem, 1.6vw, 1.5rem);
+  padding: 0 clamp(1.5rem, 6vw, 6rem);
+}
+
+.reel__frame{
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/4;
+  border-radius: 3px;
+  border: 1px solid rgba(201,168,118,0.18);
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background-image: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.55) 100%), var(--img);
+  background-size: cover;
+  background-position: center;
+  filter: grayscale(0.55) contrast(1.02) brightness(0.85);
+  transform: scale(1);
+  transition: transform 0.5s var(--ease-soft), filter 0.5s var(--ease-soft), box-shadow 0.5s var(--ease-soft), border-color 0.45s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+}
+/* Golden shine sweep across the border on hover/focus — same beam
+   treatment as the room cards, reused here for visual consistency
+   across every image frame on the site. */
+.reel__frame::before{
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg,
+    rgba(201,168,118,0.15) 0%,
+    rgba(255,238,205,0.15) 45%,
+    rgba(255,238,205,0.85) 50%,
+    rgba(201,168,118,0.15) 55%,
+    rgba(201,168,118,0.15) 100%);
+  background-size: 250% 250%;
+  background-position: 100% 0;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s ease, background-position 1.1s var(--ease-soft);
+  pointer-events: none;
+  z-index: 2;
+}
+.reel__frame::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,238,205,0.28) 50%, transparent 60%);
+  background-size: 220% 220%;
+  background-position: 120% 0;
+  opacity: 0;
+  transition: opacity 0.4s ease, background-position 0.9s var(--ease-soft);
+  pointer-events: none;
+}
+.reel__frame:hover,
+.reel__frame:focus-visible{
+  filter: grayscale(0) contrast(1.05) brightness(1.05) saturate(1.08);
+  transform: translateY(-6px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,118,0.35);
+  border-color: var(--c-brass-light);
+}
+.reel__frame:hover::before,
+.reel__frame:focus-visible::before{
+  opacity: 1;
+  background-position: 0% 100%;
+}
+.reel__frame:hover::after,
+.reel__frame:focus-visible::after{
+  opacity: 1;
+  background-position: -20% 0;
+}
+.reel__frame.is-active{
+  filter: grayscale(0) contrast(1.05) brightness(1);
+}
+.reel__num{
+  position: absolute;
+  z-index: 3;
+  bottom: 0.9rem;
+  left: 1rem;
+  font-family: var(--f-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--c-white);
+  opacity: 0.75;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+}
+
+@media (max-width: 1024px){
+  .gallery__grid{ grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 640px){
+  .gallery__grid{ grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+}
+
+/* ============ LIGHTBOX ============ */
+.lightbox{
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6,7,6,0.72);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s var(--ease-soft), visibility 0.4s;
+}
+.lightbox.is-open{ opacity: 1; visibility: visible; }
+.lightbox__frame{
+  position: relative;
+  max-width: min(88vw, 900px);
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: scale(0.94);
+  transition: transform 0.45s var(--ease-luxury);
+}
+.lightbox.is-open .lightbox__frame{ transform: scale(1); }
+.lightbox__img{
+  max-width: 100%;
+  max-height: 72vh;
+  border-radius: 3px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  object-fit: contain;
+}
+.lightbox__caption{
+  margin: 1.1rem 0 0;
+  font-family: var(--f-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--c-white-dim);
+  text-align: center;
+}
+.lightbox__close, .lightbox__nav{
+  position: absolute;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--c-white);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+.lightbox__close:hover, .lightbox__nav:hover{
+  background: rgba(201,168,118,0.15);
+  border-color: var(--c-brass-light);
+}
+.lightbox__close{ top: -60px; right: 0; }
+@media (max-width: 780px){ .lightbox__close{ top: 1rem; right: 1rem; background: rgba(0,0,0,0.4);} }
+.lightbox__nav{ top: 50%; transform: translateY(-50%); }
+.lightbox__nav:hover{ transform: translateY(-50%) scale(1.08); }
+.lightbox__nav--prev{ left: -64px; }
+.lightbox__nav--next{ right: -64px; }
+@media (max-width: 900px){
+  .lightbox__nav--prev{ left: 0.5rem; }
+  .lightbox__nav--next{ right: 0.5rem; }
+}
+
+/* ============================================================
+   SCENE 9 — NIGHT
+   ============================================================ */
+.scene--night{
+  background: linear-gradient(180deg, var(--c-night-deep) 0%, var(--c-night) 100%);
+  overflow: hidden;
+}
+.night__stars{ position: absolute; inset: 0; }
+.night__stars .star{
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%,100%{ opacity: 0.2; }
+  50%{ opacity: 1; }
+}
+.night__moon{
+  position: absolute;
+  top: 12%;
+  right: 15%;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fdf6e3, #e8d9ac 70%);
+  box-shadow: 0 0 60px 10px rgba(232,217,172,0.25);
+}
+.night__fire{
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+}
+.flame{
+  position: absolute;
+  bottom: 0; left: 50%;
+  width: 20px; height: 34px;
+  background: linear-gradient(180deg, #ffcf6b, var(--c-brass) 70%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  transform: translateX(-50%);
+  filter: blur(1px);
+  animation: flicker 1.6s ease-in-out infinite;
+  box-shadow: 0 0 30px 8px rgba(255,159,67,0.35);
+}
+.flame--2{ width: 14px; height: 24px; left: 35%; animation-delay: -0.4s; opacity: 0.8; }
+.flame--3{ width: 14px; height: 24px; left: 65%; animation-delay: -0.9s; opacity: 0.8; }
+@keyframes flicker{
+  0%,100%{ transform: translateX(-50%) scaleY(1) skewX(0deg); }
+  50%{ transform: translateX(-50%) scaleY(1.15) skewX(-3deg); }
+}
+.night__content{
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  max-width: 560px;
+  padding: 0 1.5rem;
+}
+.night__content .scene-copy{ margin: 0 auto; }
+
+/* ============================================================
+   TESTIMONIALS
+   ============================================================ */
+.scene--testimonials{
+  background: var(--c-night-deep);
+  min-height: 60vh;
+}
+.testimonials__track{
+  display: flex;
+  gap: clamp(2rem, 6vw, 6rem);
+  max-width: 1400px;
+  padding: 0 2rem;
+}
+.testimonial{
+  margin: 0;
+  flex: 0 0 auto;
+  width: min(70vw, 420px);
+  border-left: 1px solid var(--c-brass);
+  padding-left: 1.75rem;
+}
+.testimonial p{
+  font-family: var(--f-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+  line-height: 1.5;
+  color: var(--c-white);
+  margin: 0 0 1rem;
+}
+.testimonial cite{
+  font-style: normal;
+  font-size: 0.8rem;
+  color: var(--c-sage);
+  letter-spacing: 0.03em;
+}
+
+/* ============================================================
+   FINAL SCENE — DRONE / BOOKING
+   ============================================================ */
+.scene--final{
+  flex-direction: column;
+  background: linear-gradient(180deg, #10181a 0%, var(--c-black) 100%);
+  padding: 6rem 1.5rem 5rem;
+  gap: 3.5rem;
+}
+.final__drone{
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(176,141,87,0.06), transparent 60%);
+}
+.final__content{
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  max-width: 620px;
+  padding: 0 1.5rem;
+}
+.final__content .scene-copy{ margin: 0 auto; }
+
+.booking{
+  position: relative;
+  z-index: 3;
+  width: min(100%, 980px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 1px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.booking__field{
+  background: var(--c-black-soft);
+  padding: 1.1rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.booking__field label{
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-sage);
+}
+.booking__field input,
+.booking__field select{
+  background: none;
+  border: none;
+  color: var(--c-white);
+  font-size: 0.95rem;
+  padding: 0;
+  color-scheme: dark;
+}
+.booking__submit{
+  position: relative;
+  background: var(--c-brass);
+  color: var(--c-black);
+  border: none;
+  padding: 0.9rem 2rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: normal;
+  line-height: 1.3;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.35s var(--ease-luxury), box-shadow 0.35s var(--ease-luxury);
+}
+/* Soft glow that blooms on hover, sitting just under the label */
+.booking__submit::before{
+  content: '';
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(255,214,140,0.55) 0%, transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.booking__submit:hover::before{ opacity: 1; }
+.booking__submit:hover{
+  box-shadow: 0 6px 24px -6px rgba(201,168,118,0.55);
+}
+.booking__submit:active{
+  transform: scale(0.96);
+}
+.booking__submit:focus-visible{
+  outline: 2px solid var(--c-white);
+  outline-offset: 3px;
+}
+/* Loading state: label dims, a thin sweeping highlight crosses the
+   button, and the button becomes inert until the state clears (JS
+   toggles data-loading during the WhatsApp handoff). */
+.booking__submit[data-loading="true"]{
+  pointer-events: none;
+}
+.booking__submit[data-loading="true"] .booking__submit-label{
+  opacity: 0;
+}
+.booking__submit[data-loading="true"]::after{
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(11,13,12,0.35), transparent);
+  background-size: 200% 100%;
+  animation: booking-btn-loading 1s linear infinite;
+}
+@keyframes booking-btn-loading{
+  0%{ background-position: 200% 0; }
+  100%{ background-position: -200% 0; }
+}
+.booking__submit-spinner{
+  display: none;
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 18px; height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid rgba(11,13,12,0.25);
+  border-top-color: var(--c-black);
+  border-radius: 50%;
+}
+.booking__submit[data-loading="true"] .booking__submit-spinner{
+  display: block;
+  animation: booking-btn-spin 0.7s linear infinite;
+}
+@keyframes booking-btn-spin{
+  to{ transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce){
+  .booking__submit[data-loading="true"]::after,
+  .booking__submit-spinner{ animation: none; }
+}
+.booking__note{
+  position: relative;
+  z-index: 3;
+  font-size: 0.78rem;
+  color: var(--c-sage);
+  text-align: center;
+  margin: 0;
+}
+
+@media (max-width: 900px){
+  .booking{ grid-template-columns: 1fr 1fr; }
+  .booking__submit{ grid-column: 1 / -1; padding: 1.1rem; }
+}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.faq{
+  background: var(--c-black-soft);
+  padding: 6rem clamp(1.5rem, 6vw, 6rem) 7rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.faq__title{
+  font-family: var(--f-display);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 400;
+  text-align: center;
+  margin-bottom: 3rem;
+}
+.faq__item{
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 1.5rem 0;
+}
+.faq__item:last-child{ border-bottom: 1px solid rgba(255,255,255,0.1); }
+.faq__item summary{
+  cursor: pointer;
+  font-size: 1.05rem;
+  color: var(--c-white);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.faq__item summary::-webkit-details-marker{ display:none; }
+.faq__item summary::after{
+  content: '+';
+  font-size: 1.3rem;
+  color: var(--c-brass-light);
+  transition: transform 0.3s ease;
+}
+.faq__item[open] summary::after{ content: '−'; }
+.faq__item p{
+  color: var(--c-white-dim);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin: 1rem 0 0;
+  max-width: 60ch;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer{
+  background: var(--c-black);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 4rem clamp(1.5rem, 6vw, 6rem) 2.5rem;
+}
+.footer__top{
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+.footer__mark{
+  font-family: var(--f-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+}
+.footer__top p{ color: var(--c-sage); font-size: 0.9rem; }
+.footer__links{
+  display: flex;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+  font-size: 0.85rem;
+  color: var(--c-white-dim);
+}
+.footer__links a:hover{ color: var(--c-brass-light); }
+.footer__social{
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+.footer__social-link{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--c-white-dim);
+  transition: border-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+.footer__social-link:hover{
+  border-color: var(--c-brass-light);
+  color: var(--c-white);
+  transform: translateY(-2px);
+}
+.footer__social-link--whatsapp:hover{ border-color: #25D366; color: #25D366; }
+.footer__bottom{
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding-top: 1.5rem;
+  font-size: 0.75rem;
+  color: var(--c-sage);
+}
+
+/* ============================================================
+   FLOATING WHATSAPP BUTTON
+   ============================================================ */
+.whatsapp-fab{
+  position: fixed;
+  bottom: clamp(1.25rem, 3vw, 2rem);
+  right: clamp(1.25rem, 3vw, 2rem);
+  z-index: 300;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25D366;
+  color: #0B0D0C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 0 0 rgba(37,211,102,0.5);
+  animation: whatsapp-pulse 2.6s ease-out infinite;
+  transition: transform 0.3s var(--ease-soft);
+}
+.whatsapp-fab:hover{ transform: scale(1.08); }
+@keyframes whatsapp-pulse{
+  0%{ box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 0 0 rgba(37,211,102,0.45); }
+  70%{ box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 0 14px rgba(37,211,102,0); }
+  100%{ box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 0 0 rgba(37,211,102,0); }
+}
+@media (prefers-reduced-motion: reduce){
+  .whatsapp-fab{ animation: none; }
+}
+/* ============ GALLERY — FILM REEL AUTO-SCROLL ============ */
+.gallery__reel{
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 1.6vw, 1.5rem);
+}
+.gallery__row{ overflow: hidden; width: 100%; }
+.gallery__row-track{
+  display: flex;
+  gap: clamp(0.9rem, 1.6vw, 1.5rem);
+  width: max-content;
+  will-change: transform;
+}
+.gallery__row-track .reel__frame{
+  flex: 0 0 clamp(180px, 22vw, 320px);
+}
+/* .gallery__row--ltr .gallery__row-track{
+  animation: reel-scroll-ltr 32s linear infinite;
+}
+.gallery__row--rtl .gallery__row-track{
+  animation: reel-scroll-rtl 32s linear infinite;
+}
+.gallery__row:hover .gallery__row-track{
+  animation-play-state: paused;
+}
+@keyframes reel-scroll-ltr{
+  from{ transform: translateX(-50%); }
+  to{ transform: translateX(0%); }
+}
+@keyframes reel-scroll-rtl{
+  from{ transform: translateX(0%); }
+  to{ transform: translateX(-50%); }
+} */
+@media (prefers-reduced-motion: reduce){
+  .gallery__row-track{ animation: none !important; }
+}
+/* ============ CUSTOM LOCAL BACKGROUND UPLOAD BUTTON ============ */
+.scene-bg-upload{
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 999px;
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(6px);
+  color: var(--c-white, #fff);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.scene-bg-upload:hover{
+  background: rgba(0,0,0,0.45);
+  border-color: rgba(255,255,255,0.7);
+}
+.has-custom-bg .balcony__sky,
+.has-custom-bg .balcony__fog,
+.has-custom-bg .balcony__rail,
+.has-custom-bg canvas{
+  display: none; /* custom photo lagne ke baad purani illustration/canvas hata do */
+}

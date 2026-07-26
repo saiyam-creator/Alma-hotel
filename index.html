@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<script>document.documentElement.classList.replace("no-js","js");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alma — A House Above the Sea</title>
+<meta name="description" content="Alma. Not every stay becomes a memory. A cliffside hotel on the Mediterranean.">
+
+<!-- Fonts: Canela is a paid font, using closest premium editorial serif alternative -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ NOISE / GRAIN OVERLAY ============ -->
+<div class="grain"></div>
+
+<!-- ============ CUSTOM CURSOR ============ -->
+<div class="cursor" data-cursor aria-hidden="true">
+  <div class="cursor__dot"></div>
+  <div class="cursor__ring"></div>
+</div>
+<div class="corridor-veil" data-corridor-veil aria-hidden="true"></div>
+
+<!-- Minimal cursor mode: small elegant gold-ring cursor, alternative to
+     the lantern. Only one of the two is ever visible at a time, toggled
+     via [data-cursor-toggle] below and remembered in localStorage. -->
+<div class="cursor-minimal" data-cursor-minimal aria-hidden="true">
+  <div class="cursor-minimal__dot"></div>
+  <div class="cursor-minimal__ring"></div>
+</div>
+
+<button class="cursor-toggle" data-cursor-toggle type="button" aria-label="Switch cursor style" data-cursor-hover>
+  <span class="cursor-toggle__icon cursor-toggle__icon--lantern" aria-hidden="true">✦</span>
+  <span class="cursor-toggle__icon cursor-toggle__icon--minimal" aria-hidden="true">○</span>
+  <span class="cursor-toggle__label" data-cursor-toggle-label>Lantern</span>
+</button>
+
+<!-- ============ SIGNATURE ELEMENT: THE LIGHT SHAFT ============ -->
+<div class="lightshaft" aria-hidden="true">
+  <div class="lightshaft__core"></div>
+</div>
+
+<!-- ============ NAVIGATION ============ -->
+<nav class="nav" data-nav>
+  <a href="#" class="nav__mark">ALMA</a>
+  <button class="nav__toggle" data-nav-toggle aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+  <div class="nav__menu" data-nav-menu>
+    <a href="#about" data-nav-link>The House</a>
+    <a href="#rooms" data-nav-link>Rooms</a>
+    <a href="#experiences" data-nav-link>Experiences</a>
+    <a href="#restaurant" data-nav-link>Table</a>
+    <a href="#spa" data-nav-link>Spa</a>
+    <a href="#gallery" data-nav-link>Gallery</a>
+    <a href="#booking" class="nav__cta" data-nav-link>Reserve</a>
+  </div>
+</nav>
+
+<!-- ============ SCENE 0 — THRESHOLD (LOGO / DOOR) ============
+     Entirely scroll-driven (see doorTl in script.js): doors sit closed
+     over the eyebrow/mark on load, nothing plays until the visitor
+     scrolls; scrolling opens the doors; only once they've fully
+     parted does .threshold__welcome begin its cinematic blur -> fade
+     -> rise reveal over the exposed background, timed to the tail of
+     that same scroll-scrubbed timeline. -->
+<section class="scene scene--threshold" id="threshold" data-scene="threshold" style="--img-threshold:url('https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1800&q=80')">
+  <div class="threshold__ambience"></div>
+  <div class="threshold__content">
+    <p class="threshold__eyebrow">Positano coast, Italy</p>
+    <h1 class="threshold__mark">ALMA</h1>
+  </div>
+  <div class="threshold__welcome">
+    <span class="threshold__welcome-rule" aria-hidden="true"></span>
+    <p class="threshold__welcome-eyebrow">Alma welcomes you</p>
+    <h2 class="threshold__welcome-mark">Not every stay<br>becomes a memory.</h2>
+    <span class="threshold__welcome-rule" aria-hidden="true"></span>
+  </div>
+  <div class="door" aria-hidden="true">
+    <div class="door__leaf door__leaf--left">
+      <span class="door__mark">AL</span>
+    </div>
+    <div class="door__leaf door__leaf--right">
+      <span class="door__mark">MA</span>
+    </div>
+  </div>
+  <div class="scroll-cue" aria-hidden="true">
+    <span></span>
+    <p>Enter</p>
+  </div>
+</section>
+
+<!-- ============ SCENE 1 — LOBBY ============ -->
+<section class="scene scene--lobby" id="lobby" data-scene="lobby" data-scene-anim style="--img-lobby:url('https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=80')">
+  <div class="lobby__particles" data-particles data-anim="deco"></div>
+  <div class="lobby__shafts" data-anim="deco" aria-hidden="true">
+    <div class="lobby__shaft"></div>
+    <div class="lobby__shaft"></div>
+    <div class="lobby__shaft"></div>
+  </div>
+  <div class="lobby__content">
+    <span class="lobby__welcome" data-split-chars>Welcome</span>
+    <span class="lobby__welcome-rule" data-anim-underline aria-hidden="true"></span>
+    <span class="scene-index">I.</span>
+    <h2 class="scene-title" data-split-chars>Arrival</h2>
+    <p class="scene-copy" data-split-lines>Stone floors, salt-worn timber, the hush of a room built to slow you down. You've stepped out of the world you know.</p>
+  </div>
+</section>
+
+<!-- ============ SCENE 2 — RECEPTION / ABOUT ============ -->
+<section class="scene scene--reception" id="about" data-scene="reception" data-scene-anim>
+  <div class="reception__glass" data-anim="bg" aria-hidden="true"></div>
+  <div class="reception__grid">
+    <div class="reception__text">
+      <span class="scene-index">II.</span>
+      <h2 class="scene-title" data-split-chars>A House, Not a Hotel</h2>
+      <p class="scene-copy" data-split-lines>Alma holds eighteen rooms cut into the cliff face above the Tyrrhenian Sea. There is no front desk queue, no printed menu of rules — only a person who remembers how you take your coffee by the second morning.</p>
+      <div class="reception__facts" data-anim="deco">
+        <div class="fact"><span class="fact__num">18</span><span class="fact__label">Rooms &amp; Suites</span></div>
+        <div class="fact"><span class="fact__num">1961</span><span class="fact__label">Built into the cliff</span></div>
+        <div class="fact"><span class="fact__num">1:1</span><span class="fact__label">Staff to guest, evenings</span></div>
+      </div>
+    </div>
+    <div class="reception__portrait">
+      <button class="reception__portrait-img" data-anim="image" data-room-frame data-caption="A quiet morning in reception" aria-label="View reception portrait, enlarged" data-lazy-bg data-lazy-var="--img-reception-portrait" data-lazy-src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80"></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCENE 3 — ROOM REVEAL (CURTAINS) ============ -->
+<section class="scene scene--room" id="rooms" data-scene="room">
+  <!-- <div class="room__pin">
+    <div class="room__backdrop"></div>
+    <div class="room__curtain room__curtain--left"></div>
+    <div class="room__curtain room__curtain--right"></div>
+    <div class="room__label">
+      <span class="scene-index">III.</span>
+      <h2 class="scene-title" data-split-lines>The Cliffside Room</h2>
+      <p class="scene-copy" data-split-lines>Sunlight, unhurried, finds its way to the foot of the bed by nine.</p>
+    </div>
+  </div> -->
+<h2 style="text-align:center; margin-bottom:2rem;">Types of Rooms</h2>
+ <div class="rooms__cards">
+  <article class="room-card">
+      <button class="room-card__img room-card__img--1" data-room-frame data-caption="The Cliffside Room — 32m², sea view, private terrace" aria-label="View Cliffside Room, enlarged" data-lazy-bg data-lazy-var="--img-room-card-1" data-lazy-src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80"></button>
+      <div class="room-card__body">
+        <h3>Cliffside Room</h3>
+        <p>32m² · Sea view · Private terrace</p>
+        <span class="room-card__price">from €680</span>
+      </div>
+    </article>
+   <article class="room-card">
+      <button class="room-card__img room-card__img--2" data-room-frame data-caption="The Alma Suite — 54m², corner terrace, plunge pool" aria-label="View Alma Suite, enlarged" data-lazy-bg data-lazy-var="--img-room-card-2" data-lazy-src="https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&fit=crop&w=900&q=80"></button>
+      <div class="room-card__body">
+        <h3>Alma Suite</h3>
+        <p>54m² · Corner terrace · Plunge pool</p>
+        <span class="room-card__price">from €1,140</span>
+      </div>
+    </article>
+   <article class="room-card">
+      <button class="room-card__img room-card__img--3" data-room-frame data-caption="The Grotto Suite — 78m², private stair to the sea" aria-label="View Grotto Suite, enlarged" data-lazy-bg data-lazy-var="--img-room-card-3" data-lazy-src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=900&q=80"></button>
+      <div class="room-card__body">
+        <h3>The Grotto Suite</h3>
+        <p>78m² · Private stair to the sea</p>
+        <span class="room-card__price">from €1,980</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- Room image lightbox: opens the clicked room photo enlarged, with a
+     golden frame, in its own overlay separate from the gallery lightbox. -->
+<div class="room-lightbox" data-room-lightbox aria-hidden="true">
+  <button class="room-lightbox__close" data-room-lightbox-close aria-label="Close">✕</button>
+  <div class="room-lightbox__frame">
+    <div class="room-lightbox__img" data-room-lightbox-img></div>
+    <p class="room-lightbox__caption" data-room-lightbox-caption></p>
+  </div>
+</div>
+
+<!-- ============ SCENE 4 — BALCONY ============ -->
+<section class="scene scene--balcony" id="experiences" data-scene="balcony" data-scene-anim data-lazy-bg data-lazy-var="--img-balcony" data-lazy-src="balcony.png">
+  <div class="balcony__sky" data-anim="deco">
+    <div class="balcony__cloud balcony__cloud--1"></div>
+    <div class="balcony__cloud balcony__cloud--2"></div>
+    <div class="balcony__cloud balcony__cloud--3"></div>
+    <div class="balcony__bird balcony__bird--1">〜</div>
+    <div class="balcony__bird balcony__bird--2">〜</div>
+  </div>
+  <div class="balcony__fog" aria-hidden="true"></div>
+
+  <div class="balcony__content">
+    <span class="scene-index">IV.</span>
+    <h2 class="scene-title" data-split-chars>The View Keeps Its Word</h2>
+    <p class="scene-copy" data-split-lines>Every terrace faces west, toward nothing but water and the slow business of the sky changing its mind.</p>
+  </div>
+    <!-- <label class="scene-bg-upload" aria-label="Set a custom photo for this section">
+    <input type="file" accept="image/*" data-bg-upload hidden>
+    <span>+ Photo</span>
+  </label> -->
+</section>
+
+<!-- ============ SCENE 5 — INFINITY POOL ============ -->
+<section class="scene scene--pool" id="pool" data-scene="pool" data-scene-anim data-lazy-bg data-lazy-var="--img-pool" data-lazy-src="pool.png">  
+  <!-- <canvas class="pool__canvas" data-pool-canvas data-anim="bg"></canvas> -->
+  <div class="pool__leaves" data-anim="deco" aria-hidden="true">
+    <span>❁</span><span>❁</span><span>❁</span>
+  </div>
+  <div class="pool__content">
+    <span class="scene-index">V.</span>
+    <h2 class="scene-title" data-split-chars>Water, Held Still</h2>
+    <p class="scene-copy" data-split-lines>The infinity edge meets the horizon so precisely that guests forget which is which.</p>
+  </div>
+    <!-- <label class="scene-bg-upload" aria-label="Set a custom photo for this section">
+    <input type="file" accept="image/*" data-bg-upload hidden>
+    <span>+ Photo</span>
+  </label> -->
+</section>
+
+<!-- ============ SCENE 6 — RESTAURANT ============ -->
+<section class="scene scene--restaurant" id="restaurant" data-scene="restaurant" data-scene-anim>
+  <div class="restaurant__steam" data-anim="deco" aria-hidden="true">
+    <div class="steam"></div>
+    <div class="steam steam--2"></div>
+  </div>
+  <div class="restaurant__grid">
+    <button class="restaurant__img" data-anim="image" data-room-frame data-caption="Table for two, facing west" aria-label="View restaurant photo, enlarged" data-lazy-bg data-lazy-var="--img-restaurant" data-lazy-src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1000&q=80"></button>
+    <div class="restaurant__text">
+      <span class="scene-index">VI.</span>
+      <h2 class="scene-title" data-split-chars>Table for Two, Facing West</h2>
+      <p class="scene-copy" data-split-lines>Chef Elena Marchetti serves what the coast gives that morning — anchovy, lemon, whatever the boats brought in before six. Six courses, one long table, candlelight instead of conversation about it.</p>
+      <a href="#booking" class="text-link" data-anim="button">Reserve a table →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCENE 7 — SPA ============
+     Uses the reusable LuxuryMedia component (see [data-luxury-media] in
+     script.js): set data-video-src to a video URL to autoplay it
+     (muted/loop/playsinline); if that attribute is empty, missing, or
+     the video fails to load, it falls back to data-poster, and if that
+     is also unavailable it falls back to the --img-spa background
+     already defined on .scene--spa. Swapping the experience later is
+     just editing data-video-src / data-poster — no other markup changes. -->
+<section class="scene scene--spa" id="spa" data-scene="spa" data-scene-anim data-lazy-bg data-lazy-var="--img-spa" data-lazy-src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1800&q=80">
+  <div class="luxury-media"
+       data-luxury-media
+       data-anim="bg"
+       data-video-src="spa.mp4"
+       data-poster="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1800&q=80"
+       aria-hidden="true">
+    <div class="luxury-media__loader" data-luxury-media-loader></div>
+    <video class="luxury-media__video" data-luxury-media-video muted loop playsinline preload="metadata"></video>
+    <div class="luxury-media__img" data-luxury-media-img></div>
+    <div class="luxury-media__vignette"></div>
+    <div class="luxury-media__glass"></div>
+  </div>
+  <canvas class="spa__canvas" data-spa-canvas data-anim="deco" aria-hidden="true"></canvas>
+  <div class="spa__drop spa__drop--1"></div>
+  <div class="spa__drop spa__drop--2"></div>
+  <div class="spa__drop spa__drop--3"></div>
+  <div class="spa__drop spa__drop--4"></div>
+  <div class="spa__drop spa__drop--5"></div>
+  <div class="spa__content">
+    <span class="scene-index">VII.</span>
+    <h2 class="scene-title" data-split-chars>Stone, Water, Quiet</h2>
+    <p class="scene-copy" data-split-lines>Carved into the same rock as the hotel itself. No music plays. The sea does that work.</p>
+  </div>
+</section>
+
+<!-- ============ SCENE 8 — GALLERY (EDITORIAL GRID) ============
+     4 columns x 2 rows on desktop, collapsing gracefully at tablet
+     (3 cols) and mobile (2 cols) breakpoints — see .gallery__grid in
+     style.css. Each frame keeps the same data-reel-frame /
+     data-lazy-bg / data-caption contract the lightbox and hover-shine
+     already rely on, so none of that logic needed to change. -->
+<section class="scene scene--gallery" id="gallery" data-scene="gallery" data-scene-anim>
+  <div class="gallery__head">
+    <span class="scene-index">VIII.</span>
+    <h2 class="scene-title" data-split-chars>A Day, in Pictures</h2>
+    <p class="scene-copy gallery__hint" data-split-lines>Tap a frame to look closer.</p>
+  </div>
+
+<div class="gallery__reel">
+  <div class="gallery__row gallery__row--ltr">
+    <div class="gallery__row-track">
+      <button class="reel__frame" data-reel-frame data-caption="Morning light on the terrace" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">01</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="The infinity pool at midday" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">02</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="A quiet corner of the coast" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1615880484746-a134be9a6ecf?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">03</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="Six courses, facing west" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">04</span></button>
+      <!-- duplicate — seamless loop ke liye -->
+      <button class="reel__frame" data-reel-frame data-caption="Morning light on the terrace" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">01</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="The infinity pool at midday" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">02</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="A quiet corner of the coast" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1615880484746-a134be9a6ecf?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">03</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="Six courses, facing west" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">04</span></button>
+    </div>
+  </div>
+
+  <div class="gallery__row gallery__row--rtl">
+    <div class="gallery__row-track">
+      <button class="reel__frame" data-reel-frame data-caption="Stone, water, quiet" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">05</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="The room, before you arrive" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">06</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="Where the cliff meets the sea" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">07</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="The house, at first light" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">08</span></button>
+      <!-- duplicate -->
+      <button class="reel__frame" data-reel-frame data-caption="Stone, water, quiet" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">05</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="The room, before you arrive" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">06</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="Where the cliff meets the sea" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">07</span></button>
+      <button class="reel__frame" data-reel-frame data-caption="The house, at first light" data-lazy-bg data-lazy-var="--img" data-lazy-src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1200&q=80"><span class="reel__num">08</span></button>
+    </div>
+  </div>
+</div>
+
+  <div class="lightbox" data-lightbox aria-hidden="true">
+    <button class="lightbox__close" data-lightbox-close aria-label="Close">✕</button>
+    <button class="lightbox__nav lightbox__nav--prev" data-lightbox-prev aria-label="Previous">‹</button>
+    <div class="lightbox__frame">
+      <img class="lightbox__img" data-lightbox-img src="" alt="">
+      <p class="lightbox__caption" data-lightbox-caption></p>
+    </div>
+    <button class="lightbox__nav lightbox__nav--next" data-lightbox-next aria-label="Next">›</button>
+  </div>
+</section>
+
+
+<!-- ============ SCENE 9 — NIGHT ============ -->
+<section class="scene scene--night" id="night" data-scene="night" data-scene-anim>
+  <div class="night__stars" data-stars data-anim="bg"></div>
+  <div class="night__moon" data-anim="deco"></div>
+  <div class="night__fire" data-anim="deco" aria-hidden="true">
+    <div class="flame"></div><div class="flame flame--2"></div><div class="flame flame--3"></div>
+  </div>
+  <div class="night__content">
+    <span class="scene-index">IX.</span>
+    <h2 class="scene-title" data-split-chars>The House at Night</h2>
+    <p class="scene-copy" data-split-lines>Lanterns along the stair. A fire that's always been lit, for as long as anyone can remember.</p>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="scene scene--testimonials" id="testimonials" data-scene="testimonials" data-scene-anim>
+  <div class="testimonials__track" data-testimonial-track data-anim-cards-wrap>
+    <blockquote class="testimonial" data-anim="card">
+      <p data-typewriter>"We came for four nights and stayed nine. Nobody asked why."</p>
+      <cite>— A. Rousseau, Paris</cite>
+    </blockquote>
+    <blockquote class="testimonial" data-anim="card">
+      <p data-typewriter>"The quietest place I have ever paid to be."</p>
+      <cite>— M. Takahashi, Kyoto</cite>
+    </blockquote>
+    <blockquote class="testimonial" data-anim="card">
+      <p data-typewriter>"I stopped checking my phone on day two, without deciding to."</p>
+      <cite>— J. Whitfield, London</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ============ FINAL SCENE — DRONE / BOOKING ============ -->
+<section class="scene scene--final" id="booking" data-scene="final" data-scene-anim>
+  <div class="final__drone" data-anim="bg"></div>
+  <div class="final__content">
+    <span class="scene-index">X.</span>
+    <h2 class="scene-title" data-split-chars>Come Down From the Road</h2>
+    <p class="scene-copy" data-split-lines>The gate is unmarked on purpose. Tell us when, and we'll open it.</p>
+  </div>
+
+  <div class="booking">
+    <div class="booking__field" data-anim="button">
+      <label for="checkin">Arrival</label>
+      <input type="date" id="checkin" name="checkin">
+    </div>
+    <div class="booking__field" data-anim="button">
+      <label for="checkout">Departure</label>
+      <input type="date" id="checkout" name="checkout">
+    </div>
+    <div class="booking__field" data-anim="button">
+      <label for="guests">Guests</label>
+      <select id="guests" name="guests">
+        <option>1 Guest</option>
+        <option selected>2 Guests</option>
+        <option>3 Guests</option>
+        <option>4 Guests</option>
+      </select>
+    </div>
+    <div class="booking__field booking__field--room" data-anim="button">
+      <label for="room">Room</label>
+      <select id="room" name="room">
+        <option>Cliffside Room</option>
+        <option>Alma Suite</option>
+        <option>The Grotto Suite</option>
+      </select>
+    </div>
+    <button class="booking__submit" type="button" data-whatsapp-submit data-anim="button">
+      <span class="booking__submit-label">Check Availability on WhatsApp</span>
+      <span class="booking__submit-spinner" aria-hidden="true"></span>
+    </button>
+  </div>
+  <p class="booking__note">You'll be taken to WhatsApp with your dates pre-filled — just hit send.</p>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq" data-scene-anim>
+  <h2 class="faq__title" data-split-lines>Before You Ask</h2>
+  <div class="faq__list" data-anim-cards-wrap>
+    <details class="faq__item" data-anim="card">
+      <summary>What's the earliest arrival time?</summary>
+      <p>Rooms are ready from 2pm, but the terrace, pool, and table are yours from the moment you arrive — bags and all.</p>
+    </details>
+    <details class="faq__item" data-anim="card">
+      <summary>Is Alma suitable for children?</summary>
+      <p>We welcome guests twelve and older. The cliffside paths and open terraces aren't built for small children.</p>
+    </details>
+    <details class="faq__item" data-anim="card">
+      <summary>How do we reach the hotel?</summary>
+      <p>Private transfer from Naples (70 minutes) or Salerno (35 minutes) is arranged on request at the time of booking.</p>
+    </details>
+    <details class="faq__item" data-anim="card">
+      <summary>What is the cancellation policy?</summary>
+      <p>Free cancellation up to 14 days before arrival. Inside 14 days, the first night is held.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer" data-scene-anim>
+  <div class="footer__top" data-anim="deco">
+    <span class="footer__mark">ALMA</span>
+    <p>Via delle Rocce 7, Positano, Italy</p>
+  </div>
+  <div class="footer__links" data-anim="deco">
+    <a href="#about">The House</a>
+    <a href="#rooms">Rooms</a>
+    <a href="#restaurant">Table</a>
+    <a href="#spa">Spa</a>
+    <a href="#booking">Reserve</a>
+  </div>
+  <div class="footer__social" data-anim="deco">
+    <a href="https://wa.me/391234567890" target="_blank" rel="noopener" class="footer__social-link footer__social-link--whatsapp" aria-label="Chat on WhatsApp">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.44 1.32 4.94L2.05 22l5.29-1.39a9.9 9.9 0 0 0 4.7 1.2h.01c5.46 0 9.91-4.45 9.91-9.9C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.16-4.94-4.35-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.28.29-.12.57.16.28.72 1.19 1.55 1.93 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.16-.19.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.53.72 1.79.85.26.13.43.19.5.3.06.11.06.63-.18 1.31z"/></svg>
+      <span>WhatsApp</span>
+    </a>
+    <a href="https://instagram.com/alma.positano" target="_blank" rel="noopener" class="footer__social-link" aria-label="Alma on Instagram">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none"/></svg>
+      <span>Instagram</span>
+    </a>
+    <a href="https://facebook.com/alma.positano" target="_blank" rel="noopener" class="footer__social-link" aria-label="Alma on Facebook">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 8.5h2V5h-2c-2.2 0-4 1.8-4 4v2H9v3.5h2V21h3.5v-6.5H17l.5-3.5h-3V9c0-.55.45-1 1-1z"/></svg>
+      <span>Facebook</span>
+    </a>
+  </div>
+  <div class="footer__bottom" data-anim="deco">
+    <p>&copy; 2026 Alma. All rights reserved.</p>
+  </div>
+</footer>
+
+<!-- ============ FLOATING WHATSAPP BUTTON ============ -->
+<a href="https://wa.me/391234567890" target="_blank" rel="noopener" class="whatsapp-fab" aria-label="Chat with us on WhatsApp" data-cursor-hover>
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.44 1.32 4.94L2.05 22l5.29-1.39a9.9 9.9 0 0 0 4.7 1.2h.01c5.46 0 9.91-4.45 9.91-9.9C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.8-4.16-4.94-4.35-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.65.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.14-.28.29-.12.57.16.28.72 1.19 1.55 1.93 1.06.95 1.96 1.24 2.24 1.38.28.14.44.12.6-.07.16-.19.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.53.72 1.79.85.26.13.43.19.5.3.06.11.06.63-.18 1.31z"/></svg>
+</a>
+
+<!-- ============ LIBRARIES ============ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script src="https://unpkg.com/split-type@0.3.4/umd/index.min.js"></script>
+
+<script src="script.js"></script>
+</body>
+</html>
